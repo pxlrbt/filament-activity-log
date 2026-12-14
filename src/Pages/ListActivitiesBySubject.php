@@ -25,7 +25,8 @@ abstract class ListActivitiesBySubject extends Page implements HasForms
 
     protected string $view = 'filament-activity-log::pages.list-activities-by-subject';
 
-    protected static Collection $fieldLabelMap;
+    /** @var array<class-string, Collection<string, string>> */
+    protected static array $fieldLabelMaps = [];
 
     public function mount($record)
     {
@@ -57,9 +58,13 @@ abstract class ListActivitiesBySubject extends Page implements HasForms
 
     public function getFieldLabel(string $name): string
     {
-        static::$fieldLabelMap ??= $this->createFieldLabelMap();
+        // One map per resource: subclasses share this static property, so an unkeyed cache
+        // would hand every page the labels of whichever resource was rendered first.
+        $resourceClass = static::getResource();
 
-        return static::$fieldLabelMap[$name] ?? $name;
+        static::$fieldLabelMaps[$resourceClass] ??= $this->createFieldLabelMap();
+
+        return static::$fieldLabelMaps[$resourceClass][$name] ?? $name;
     }
 
     protected function createFieldLabelMap(): Collection
